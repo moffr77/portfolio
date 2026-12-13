@@ -458,6 +458,16 @@ h1 .ln{display:block;color:var(--ink);font-size:.56em;margin-top:.35em;letter-sp
 
     document.getElementById('gallery').innerHTML = html;
 
+    [].forEach.call(document.querySelectorAll('video.pv'), function(v){
+      v.muted = true;
+      var kick = function(){ var pr = v.play(); if (pr && pr.catch) pr.catch(function(){ v.controls = true; }); };
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function(es){
+          es.forEach(function(e){ if (e.isIntersecting) { kick(); } else { v.pause(); } });
+        }, {threshold: 0.25}).observe(v);
+      } else { kick(); }
+    });
+
     document.getElementById('svc').innerHTML = SERVICES.map(function(s,i){
       return '<div class="svc-row rv"><span class="svc-n">'+pad(i+1)+'</span><div><h3>'+esc(s[l].t)+'</h3><p>'+esc(s[l].p)+'</p></div></div>';
     }).join('');
