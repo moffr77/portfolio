@@ -258,14 +258,13 @@ h1 .ln{display:block;color:var(--ink);font-size:.56em;margin-top:.35em;letter-sp
   .rv{opacity:1;transform:none;transition:none}
 }
 
-/* ==== QA: أهداف لمس ≥ ٤٤×٤٤ ==== */
-.lk{min-height:44px;min-width:44px;padding:0 10px;justify-content:center}
-.lk.alt{min-width:44px}
-.codetog{min-height:44px;min-width:44px}
-.lang{min-height:44px;min-width:44px}
-.brand{min-height:44px;min-width:44px}
-.foot a.mail{display:inline-flex;align-items:center;min-height:44px}
-.top a[href]{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+/* ==== مصدر واحد لمقاس أي عنصر بيتداس ==== */
+:root{--tap:44px}
+.lk,.codetog,.lang,.brand,.foot a.mail,.top a[href]{
+  min-height:var(--tap);min-width:var(--tap);
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.lk{padding:0 10px}
 .top .shell{flex-wrap:wrap;height:auto;min-height:70px;padding-block:4px}
 </style>
 </head>
@@ -372,7 +371,9 @@ h1 .ln{display:block;color:var(--ink);font-size:.56em;margin-top:.35em;letter-sp
   var L = function(){ return doc.lang === 'en' ? 'en' : 'ar'; };
   var arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
   var codeIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18-6-6 6-6M15 6l6 6-6 6"/></svg>';
-  var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  var ARD = '٠١٢٣٤٥٦٧٨٩';
+  var arNum = function(v){ return String(v).replace(/[0-9]/g, function(d){ return ARD[+d]; }); };
+  var pad = function(n){ return arNum((n < 10 ? '0' : '') + n); };
   var esc = function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
   var byCat = function(c){ return PROJECTS.filter(function(p){ return p.cat === c; }); };
 
@@ -393,7 +394,7 @@ h1 .ln{display:block;color:var(--ink);font-size:.56em;margin-top:.35em;letter-sp
     var s = CODE[p.id];
     if (!s) return '';
     var body = s.c.split('\n').map(function(ln, i){
-      return '<span class="cl"><span class="ln">' + (i + 1) + '</span><span class="ct">' + (hl(ln) || '&nbsp;') + '</span></span>';
+      return '<span class="cl"><span class="ln">' + arNum(i + 1) + '</span><span class="ct">' + (hl(ln) || '&nbsp;') + '</span></span>';
     }).join('');
     var panel = '<div class="code" dir="ltr"><div class="code-bar"><span class="dot"></span><span class="fn">'
       + esc(s.f) + '</span><span class="lg">' + esc(s.l) + '</span></div><pre><code>' + body + '</code></pre></div>';
@@ -522,6 +523,28 @@ h1 .ln{display:block;color:var(--ink);font-size:.56em;margin-top:.35em;letter-sp
   var saved = 'ar';
   try { saved = localStorage.getItem('pf-lang') || 'ar'; } catch(e){}
   applyLang(saved === 'en' ? 'en' : 'ar');
+})();
+</script>
+
+<script>
+/* شبكة أمان: أي رقم لاتيني جوه نص عربي يتحول عربي-هندي */
+(function(){
+  var ARD='٠١٢٣٤٥٦٧٨٩';
+  function conv(t){return t.replace(/[0-9]/g,function(d){return ARD[+d];});}
+  function walk(n){
+    if(n.nodeType===3){var v=n.nodeValue;
+      if(/[0-9]/.test(v)&&/[\u0600-\u06FF]/.test(v)) n.nodeValue=conv(v);
+      return;}
+    if(n.nodeType!==1) return;
+    var t=n.tagName; if(t==='SCRIPT'||t==='STYLE'||t==='INPUT'||t==='TEXTAREA'||t==='CODE'||t==='PRE') return;
+    for(var c=n.firstChild;c;c=c.nextSibling) walk(c);
+  }
+  function boot(){ walk(document.body);
+    new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
+      if(m.type==='characterData') walk(m.target);
+      else for(var j=0;j<m.addedNodes.length;j++) walk(m.addedNodes[j]);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
 </body>
